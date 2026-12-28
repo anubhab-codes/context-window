@@ -66,20 +66,19 @@ fun LevelScreen(
 ) {
     var config by remember(level.number) { mutableStateOf(initialConfig) }
     var phase by remember(level.number) { mutableStateOf(initialPhase) }
-    var revealed by remember(level.number) { mutableStateOf(0) }
     val result = remember(level.number, config) { simulate(level, config) }
     val scroll = rememberScrollState()
 
-    LaunchedEffect(phase, level.number) {
-        if (phase != LevelPhase.RUN) return@LaunchedEffect
-        revealed = 0
-        for (index in result.steps.indices) {
-            delay(200)
-            revealed = index + 1
-        }
-        delay(300)
+    LaunchedEffect(phase, level.number) { scroll.scrollTo(0) }
+
+    fun finishRun() {
         if (result.solved) onSolved(level.number, result.stars)
         phase = LevelPhase.RESULT
+    }
+
+    if (phase == LevelPhase.RUN) {
+        SimulationWalkthrough(level, result, onDone = ::finishRun, onBack = { phase = LevelPhase.BUILD })
+        return
     }
 
     Column(
@@ -115,6 +114,12 @@ fun LevelScreen(
 
             LevelPhase.BUILD -> {
                 Meters(result, level)
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Ink.surface).padding(14.dp)) {
+                    Text("WINDOW ≠ BUDGET", style = Mono, color = Ink.amber, fontSize = 11.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text("The window is how much input fits in one request. The budget is the projected bill for the whole task. A pipeline must pass both, then meet the quality target.", style = MaterialTheme.typography.bodyMedium, color = Ink.soft)
+                }
                 Spacer(Modifier.height(22.dp))
                 Text("PIPELINE", style = Mono, color = Ink.muted)
                 Spacer(Modifier.height(4.dp))
@@ -132,35 +137,38 @@ fun LevelScreen(
                     )
                 }
                 Spacer(Modifier.height(20.dp))
-                PrimaryButton("Run the pipeline") { phase = LevelPhase.RUN }
+                PrimaryButton("Run & explore the simulation →") { phase = LevelPhase.RUN }
                 Spacer(Modifier.height(32.dp))
             }
 
-            LevelPhase.RUN, LevelPhase.RESULT -> {
+            LevelPhase.RUN -> Unit
+            LevelPhase.RESULT -> {
                 Meters(result, level)
                 Spacer(Modifier.height(20.dp))
-                Text("LEDGER", style = Mono, color = Ink.muted)
+                Text(if (result.failure == Failure.OVERFLOW) "PROJECTED LEDGER · REQUEST BLOCKED" else "SIMULATED TOKEN LEDGER",
+                    style = Mono, color = Ink.muted)
                 Spacer(Modifier.height(6.dp))
-                val shown = if (phase == LevelPhase.RESULT) result.steps else result.steps.take(revealed)
-                shown.forEach { LedgerRow(it) }
-                if (phase == LevelPhase.RESULT) {
-                    TotalRow(result, level)
-                    Spacer(Modifier.height(22.dp))
-                    Verdict(level, config, result)
-                    Spacer(Modifier.height(16.dp))
-                    ConceptCard(level)
-                    Spacer(Modifier.height(20.dp))
-                    PrimaryButton(if (result.solved) "Next level" else "Rebuild the pipeline") {
-                        if (result.solved) onNext() else phase = LevelPhase.BUILD
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    SecondaryButton("Show the par pipeline") {
-                        config = level.solution
-                        phase = LevelPhase.BUILD
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    SecondaryButton("Back to the map", onBack)
+                result.steps.filter { it.tokens > 0 }.forEach { LedgerRow(it) }
+                TotalRow(result, level)
+                Spacer(Modifier.height(22.dp))
+                Verdict(level, config, result)
+                Spacer(Modifier.height(12.dp))
+                CoachingCard(level, config, result)
+                Spacer(Modifier.height(16.dp))
+                ConceptCard(level)
+                Spacer(Modifier.height(20.dp))
+                PrimaryButton(if (result.solved) "Next level" else "Rebuild the pipeline") {
+                    if (result.solved) onNext() else phase = LevelPhase.BUILD
                 }
+                Spacer(Modifier.height(10.dp))
+                SecondaryButton("Replay step-by-step simulation") { phase = LevelPhase.RUN }
+                Spacer(Modifier.height(10.dp))
+                SecondaryButton("Show the par pipeline") {
+                    config = level.solution
+                    phase = LevelPhase.BUILD
+                }
+                Spacer(Modifier.height(10.dp))
+                SecondaryButton("Back to the map", onBack)
                 Spacer(Modifier.height(32.dp))
             }
         }
@@ -380,6 +388,7 @@ private fun LedgerRow(step: Step) {
                 color = if (warning) Ink.danger else Ink.soft,
             )
             Text(step.detail, style = MaterialTheme.typography.bodyMedium, color = Ink.muted, fontSize = 12.sp)
+            if (step.calculation.isNotBlank()) Text(step.calculation, style = Mono, color = Ink.muted, fontSize = 10.sp)
         }
         Spacer(Modifier.width(12.dp))
         Text(
@@ -398,7 +407,7 @@ private fun TotalRow(result: Result, level: Level) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text("Total spent", style = MaterialTheme.typography.titleMedium, color = Ink.text)
+        Text(if (result.failure == Failure.OVERFLOW) "Projected total" else "Simulated total", style = MaterialTheme.typography.titleMedium, color = Ink.text)
         Text(
             "${format(result.total)} / ${format(level.budget)}",
             style = Mono,
@@ -502,6 +511,34 @@ private fun diagnosis(level: Level, config: Config, result: Result): String {
         reasons += "Quality came in at ${pct(result.quality)} against a ${pct(level.threshold)} bar."
     }
     return reasons.joinToString(" ")
+}
+
+@Composable
+private fun CoachingCard(level: Level, config: Config, result: Result) {
+    val hint = when (result.failure) {
+        Failure.OVERFLOW -> when {
+            Block.SUB_AGENTS in level.allowed && !config.subAgents -> "Explore isolated windows if the documents need to stay whole."
+            Block.CHUNK in level.allowed && config.retrieve && !config.chunk -> "Try smaller retrieved chunks and compare window usage."
+            Block.RETRIEVE in level.allowed && !config.retrieve -> "Turn on retrieval instead of sending the entire corpus."
+            else -> "Inspect how much text enters each request. Reduce the selected context carefully without missing evidence."
+        }
+        Failure.BUDGET -> "Find the largest line in the ledger. Can you reduce that cost without removing necessary evidence or lowering quality? Change one block and rerun."
+        Failure.QUALITY -> when {
+            result.coverage < 1.0 -> "Check the evidence retained in the context step. Raising top-k may recover missing material; compaction may have removed it."
+            level.needsExactFigure && config.tools == 0 -> "The task needs a verified number. Consider whether a source lookup could help."
+            level.needsReasoning && !config.cot -> "The task combines several facts. Try reasoning after confirming evidence coverage."
+            level.noise > 0 && config.examples < 3 -> "Consider using a worked example to anchor the answer, and check the new bill."
+            else -> "Review the quality calculation to identify the shortfall. Adjust one setting and compare the score."
+        }
+        null -> if (result.stars < 3) "You met all three constraints. Explore whether another design can use fewer tokens while still passing quality."
+        else "You found an efficient pipeline. Use the ledger to explain why each cost is necessary."
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Ink.surface)
+        .border(1.dp, Ink.line, RoundedCornerShape(14.dp)).padding(16.dp)) {
+        Text(if (result.solved) "TRY ANOTHER DESIGN" else "YOUR NEXT MOVE", style = Mono, color = Ink.amber)
+        Spacer(Modifier.height(6.dp))
+        Text(hint, style = MaterialTheme.typography.bodyMedium, color = Ink.soft)
+    }
 }
 
 @Composable

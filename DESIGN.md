@@ -58,6 +58,10 @@ Spend is `24 + retrieval + context + examples + compaction + sub-agents + answer
 prefix`, where the repeated prefix is the context re-sent on turns 2..n at full price, or at
 10% when the cache is on.
 
+## Simulation walkthrough
+
+The engine emits a step-by-step trace with visual bars, charge, concrete arithmetic and explanation. Every charged row appears exactly once, and zero-cost window, budget and quality checks explain the outcome. Overflow means no request would be sent: the full ledger is hypothetical. The existing cost and scoring formulas remain unchanged. The game labels synthetic quality as a teaching score, not real model confidence.
+
 ## Explainers
 
 Every level opens with six beats of `IntroBeat(title, body, visual)`. The player animates a
