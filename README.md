@@ -1,0 +1,90 @@
+# Context Window
+
+A small Android game about what a language model actually costs.
+
+Ten levels. Each one gives you a task, a corpus, a context window and a token budget.
+You assemble a pipeline out of retrieval, chunking, compaction, examples, thinking,
+tools and sub-agents, then run it and read the ledger. Every level breaks the answer the
+previous level accepted.
+
+It is not a quiz. Nothing is hidden behind trivia: the simulation is deterministic, and
+the number at the bottom of the ledger is the lesson.
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="220" alt="Level map">
+  <img src="docs/screenshots/levelBrief.png" width="220" alt="Level brief">
+  <img src="docs/screenshots/levelBuild.png" width="220" alt="Pipeline builder">
+  <img src="docs/screenshots/levelResult.png" width="220" alt="Ledger and verdict">
+</p>
+
+## Install
+
+Download the APK from the [latest release](https://github.com/anubhab-codes/context-window/releases/latest)
+and open it on an Android 8.0 (API 26) or newer device. You will need to allow installation
+from unknown sources for your browser or file manager.
+
+The APK is a debug build signed with a cached CI key. If a future release refuses to install
+over an existing copy, uninstall the old one first.
+
+## Play
+
+1. Read the brief. It tells you what the task needs, and what the corpus looks like.
+2. Assemble a pipeline. The two meters update as you change it: the window is a hard limit,
+   the budget is a bill.
+3. Run it and watch the ledger fill one line at a time.
+4. Read the verdict. It names the failure, not just the score.
+
+Stars: one for solving, two for solving at or under par, three for 25% under par.
+
+If a level beats you, **Show the par pipeline** loads the intended solution so you can see
+where the tokens were supposed to go.
+
+## What each level teaches
+
+| # | Level | The idea |
+|---|---|---|
+| 1 | First prompt | Prompt and completion are both billed |
+| 2 | The corpus grows | The window is a hard limit; retrieval decides what enters it |
+| 3 | Quality floor | Worked examples buy consistency with permanent overhead |
+| 4 | Recall | Top-k is a recall decision; a cheap k is wrong, not just cheap |
+| 5 | Chunking | Passages fit more corpus per token, and fix nothing about ranking |
+| 6 | The exact figure | A tool call is cheaper than a confident guess |
+| 7 | Reasoning | Thinking is output tokens, worth it on multi-hop questions only |
+| 8 | The conversation | A stateless API re-reads the prefix on every turn |
+| 9 | Isolation | When material cannot be shrunk, split the work |
+| 10 | Everything at once | Same answer, half the tokens: cost is a design decision |
+
+## Build
+
+```bash
+./gradlew :app:assembleDebug        # APK at app/build/outputs/apk/debug/
+./gradlew :app:testDebugUnitTest    # level design tests
+```
+
+Requires JDK 17 and the Android SDK (compile SDK 35). `local.properties` should point at
+your SDK, or set `ANDROID_HOME`.
+
+Screenshots are rendered on the JVM with [Paparazzi](https://github.com/cashapp/paparazzi):
+
+```bash
+./gradlew :app:recordPaparazziDebug
+```
+
+## Layout
+
+```
+app/src/main/java/com/eigenbytes/contextwindow/
+  engine/    pure Kotlin: costs, levels, simulation, tokenizer. No Android imports.
+  ui/        Compose screens and theme.
+  MainActivity.kt
+app/src/test/java/.../LevelDesignTest.kt   the design contract
+DESIGN.md    the model, the numbers, and how to tune them
+```
+
+The engine has no Android dependencies, so the level design is testable as plain JVM code.
+`LevelDesignTest` asserts that every level is solvable by its intended pipeline, that the
+naive approach fails for the reason the level teaches, and that no solution uses a block the
+level does not offer. Changing a number in `Levels.kt` without re-running the tests is how
+this game would quietly stop teaching anything.
+
+Built by [Anubhab Ghosh](https://eigenbytes.com).
