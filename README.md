@@ -21,6 +21,8 @@ the number at the bottom of the ledger is the lesson.
 
 ## Install
 
+Version 1.3 uses the new app ID `com.eigenbytes.gameoftokens` so it can install alongside Context Window / Game of Tokens v1.2. Existing progress remains with the old app; the new app starts a new game.
+
 Download the APK from the [latest release](https://github.com/anubhab-codes/context-window/releases/latest)
 and open it on an Android 8.0 (API 26) or newer device. You will need to allow installation
 from unknown sources for your browser or file manager.
@@ -34,8 +36,8 @@ Android can update an installed copy only if its signing key matches. If install
 2. Read the brief. It tells you what the task needs, and what the corpus looks like.
 3. Assemble a pipeline. The two meters update as you change it: the window is a hard limit,
    the budget is a bill.
-4. Run it and watch the ledger fill one line at a time.
-5. Read the verdict. It names the failure, not just the score.
+4. Run it and follow the guided simulation. Each step shows what happens, animated token/evidence gauges, the exact arithmetic, and why the decision matters. Advance manually (or enable autoplay).
+5. Read the verdict and the next-move hint. Replay the walkthrough, rebuild, or compare against the par pipeline.
 
 Stars: one for solving, two for solving at or under par, three for 25% under par.
 

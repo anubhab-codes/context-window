@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.roundToInt
 
 class LevelDesignTest {
 
@@ -159,6 +160,74 @@ class LevelDesignTest {
     fun `every visual in the vocabulary is used by some level`() {
         val used = levels.flatMap { it.intro }.map { it.visual }.toSet()
         assertEquals(Visual.entries.toSet(), used)
+    }
+
+    @Test
+    fun `ledger reconciles with the unchanged game pricing across pipelines`() {
+        for (level in levels) {
+            val configs = mutableListOf(level.solution, Config())
+            level.naive?.let { configs += it }
+            for (block in level.allowed) {
+                configs += when (block) {
+                    Block.RETRIEVE -> level.solution.copy(retrieve = true, k = 1)
+                    Block.CHUNK -> level.solution.copy(retrieve = true, chunk = true)
+                    Block.COMPACT -> level.solution.copy(compact = true)
+                    Block.EXAMPLES -> level.solution.copy(examples = 3)
+                    Block.COT -> level.solution.copy(cot = true)
+                    Block.TOOL -> level.solution.copy(tools = 2)
+                    Block.SUB_AGENTS -> level.solution.copy(subAgents = true)
+                    Block.CACHE -> level.solution.copy(cache = false)
+                }
+            }
+            for (config in configs) {
+                val result = simulate(level, config)
+                val expected = 24 + (if (config.retrieve) 64 + config.k.coerceAtLeast(1) * 96 else 0) +
+                    result.contextTokens + config.examples * 256 +
+                    (256 + (if (config.cot) 128 else 0) + config.tools * 48) * level.turns +
+                    (level.turns - 1) * (if (config.cache) (result.contextTokens * 0.10).roundToInt() else result.contextTokens) +
+                    (if (config.compact) 32 else 0) + (if (config.subAgents) 88 else 0)
+                assertEquals("pricing changed for level ${level.number}", expected, result.total)
+                assertEquals(result.total, result.steps.sumOf { it.tokens })
+                assertEquals("Quality check", result.steps.last().label)
+                assertTrue(result.steps.all { it.explanation.isNotBlank() && it.calculation.isNotBlank() })
+                assertTrue(result.steps.flatMap { it.bars }.all { it.limit >= 0 && it.value >= 0 })
+            }
+        }
+    }
+
+    @Test
+    fun `first level explains the exact instruction context and output bill`() {
+        val result = simulate(levelByNumber(1), Config())
+        assertEquals(1480, result.total)
+        assertEquals(listOf(24, 1200, 256), result.steps.filter { it.tokens > 0 }.map { it.tokens })
+        assertEquals(1224, result.windowUsed)
+        assertEquals(0.8, result.quality, 0.00001)
+    }
+
+    @Test
+    fun `second level illustrates overflow versus selected evidence`() {
+        val level = levelByNumber(2)
+        val blocked = simulate(level, Config())
+        assertEquals(Failure.OVERFLOW, blocked.failure)
+        assertEquals(28024, blocked.windowUsed)
+        val window = blocked.steps.single { it.label == "Window check" }
+        assertTrue(window.explanation.contains("cannot be sent"))
+        val selected = simulate(level, Config(retrieve = true, k = 5))
+        assertEquals(4324, selected.total)
+        assertEquals(3524, selected.windowUsed)
+        assertTrue(selected.solved)
+        assertTrue(selected.steps.single { it.label == "Retrieval" }.bars.any { it.label == "Required evidence found" && it.value == it.limit })
+    }
+
+    @Test
+    fun `compaction and tool calls are charged once and not twice`() {
+        val level = levelByNumber(6)
+        val compact = simulate(level, level.solution.copy(compact = true))
+        assertEquals(compact.contextTokens, compact.steps.single { it.label == "Context" }.tokens)
+        assertEquals(32, compact.steps.single { it.label == "Compaction" }.tokens)
+        assertEquals(48, compact.steps.single { it.label == "Tool calls" }.tokens)
+        assertEquals(256, compact.steps.single { it.label == "Answer" }.tokens)
+        assertEquals(compact.total, compact.steps.sumOf { it.tokens })
     }
 
     @Test

@@ -85,9 +85,20 @@ data class Config(
     }
 }
 
-enum class StepKind { PROMPT, CONTEXT, RETRIEVAL, COMPRESSION, TOOL, COMPLETION, WARNING }
+enum class StepKind { PROMPT, CONTEXT, RETRIEVAL, COMPRESSION, TOOL, COMPLETION, REASONING, CHECK, WARNING }
 
-data class Step(val label: String, val detail: String, val tokens: Int, val kind: StepKind)
+enum class TraceTone { AMBER, BLUE, GREEN, RED, NEUTRAL }
+data class TraceBar(val label: String, val value: Int, val limit: Int, val tone: TraceTone = TraceTone.AMBER)
+
+data class Step(
+    val label: String,
+    val detail: String,
+    val tokens: Int,
+    val kind: StepKind,
+    val explanation: String = "",
+    val calculation: String = "",
+    val bars: List<TraceBar> = emptyList(),
+)
 
 enum class Failure { OVERFLOW, BUDGET, QUALITY }
 

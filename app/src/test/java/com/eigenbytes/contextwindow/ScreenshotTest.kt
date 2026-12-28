@@ -11,6 +11,8 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.eigenbytes.contextwindow.engine.Visual
 import com.eigenbytes.contextwindow.engine.levelByNumber
+import com.eigenbytes.contextwindow.engine.Config
+import com.eigenbytes.contextwindow.engine.simulate
 import com.eigenbytes.contextwindow.engine.lessonChecks
 import com.eigenbytes.contextwindow.ui.AppTheme
 import com.eigenbytes.contextwindow.ui.BeatVisual
@@ -20,6 +22,7 @@ import com.eigenbytes.contextwindow.ui.IntroScreen
 import com.eigenbytes.contextwindow.ui.LevelPhase
 import com.eigenbytes.contextwindow.ui.LevelScreen
 import com.eigenbytes.contextwindow.ui.PredictionCard
+import com.eigenbytes.contextwindow.ui.SimulationFrame
 import org.junit.Rule
 import org.junit.Test
 
@@ -142,6 +145,42 @@ class ScreenshotTest {
                     initialPhase = LevelPhase.RESULT,
                     initialConfig = levelByNumber(9).naive!!,
                 )
+            }
+        }
+    }
+
+    @Test
+    fun guidedSimulation() {
+        paparazzi.snapshot {
+            AppTheme {
+                LevelScreen(level = levelByNumber(1), best = 0, onBack = {},
+                    onSolved = { _, _ -> }, onNext = {}, initialPhase = LevelPhase.RUN)
+            }
+        }
+    }
+
+    @Test
+    fun retrievalExplanation() {
+        val level = levelByNumber(2)
+        val step = simulate(level, Config(retrieve = true, k = 5)).steps.single { it.label == "Retrieval" }
+        paparazzi.snapshot {
+            AppTheme {
+                Column(Modifier.fillMaxWidth().background(Ink.base).padding(22.dp)) {
+                    SimulationFrame(step, 568, level.budget)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun overflowExplanation() {
+        val level = levelByNumber(2)
+        val step = simulate(level, Config()).steps.single { it.label == "Window check" }
+        paparazzi.snapshot {
+            AppTheme {
+                Column(Modifier.fillMaxWidth().background(Ink.base).padding(22.dp)) {
+                    SimulationFrame(step, 28024, level.budget)
+                }
             }
         }
     }

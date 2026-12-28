@@ -9,7 +9,7 @@
         android:theme="@style/Theme.ContextWindow">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.eigenbytes.contextwindow.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.ContextWindow">
