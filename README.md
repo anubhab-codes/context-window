@@ -23,8 +23,8 @@ Download the APK from the [latest release](https://github.com/anubhab-codes/cont
 and open it on an Android 8.0 (API 26) or newer device. You will need to allow installation
 from unknown sources for your browser or file manager.
 
-The APK is a debug build signed with a cached CI key. If a future release refuses to install
-over an existing copy, uninstall the old one first.
+Releases are signed with a key held in the repository's Actions secrets, so updates install
+over older versions. If you are installing over a build from before 1.1.1, uninstall once.
 
 ## Play
 
@@ -99,6 +99,29 @@ Screenshots are rendered on the JVM with [Paparazzi](https://github.com/cashapp/
 ```bash
 ./gradlew :app:recordPaparazziDebug
 ```
+
+## Releasing
+
+Bump `versionCode` and `versionName` in `app/build.gradle.kts`, then tag:
+
+```bash
+git tag -a v1.2.0 -m "..." && git push origin main v1.2.0
+```
+
+CI runs the level tests, builds `assembleRelease`, and attaches the APK to the release.
+Android refuses an update with the same `versionCode`, so it has to move every release.
+
+Signing reads four repository secrets, and falls back to the debug key when they are absent
+so forks and pull requests still build:
+
+| Secret | Value |
+|---|---|
+| `KEYSTORE_BASE64` | `base64 -w0 release.keystore` |
+| `KEYSTORE_PASSWORD` | keystore password |
+| `KEY_ALIAS` | key alias |
+| `KEY_PASSWORD` | key password |
+
+Losing the keystore means no further upgrades for installed copies: keep a copy of it.
 
 ## Layout
 

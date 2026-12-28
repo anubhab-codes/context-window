@@ -5,6 +5,10 @@ plugins {
     id("app.cash.paparazzi") version "1.3.5"
 }
 
+// Release signing material comes from the environment (CI secrets); without it the release
+// build is signed with the debug key so forks and pull requests still produce an APK.
+val keystorePath: String? = System.getenv("KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.eigenbytes.contextwindow"
     compileSdk = 35
@@ -13,13 +17,25 @@ android {
         applicationId = "com.eigenbytes.contextwindow"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
+    }
+
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName(if (keystorePath != null) "release" else "debug")
         }
     }
 
