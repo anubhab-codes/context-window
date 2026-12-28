@@ -4,6 +4,9 @@ import com.eigenbytes.contextwindow.engine.Block
 import com.eigenbytes.contextwindow.engine.Config
 import com.eigenbytes.contextwindow.engine.Failure
 import com.eigenbytes.contextwindow.engine.Visual
+import com.eigenbytes.contextwindow.engine.INTRO_BEAT_MILLIS
+import com.eigenbytes.contextwindow.engine.INTRO_BEATS_PER_LEVEL
+import com.eigenbytes.contextwindow.engine.lessonChecks
 import com.eigenbytes.contextwindow.engine.levelByNumber
 import com.eigenbytes.contextwindow.engine.levels
 import com.eigenbytes.contextwindow.engine.simulate
@@ -125,7 +128,8 @@ class LevelDesignTest {
     @Test
     fun `every level explains itself before it is played`() {
         for (level in levels) {
-            assertTrue("level ${level.number} has no intro", level.intro.size >= 2)
+            assertEquals("level ${level.number} must have six beats", INTRO_BEATS_PER_LEVEL, level.intro.size)
+            assertEquals("level ${level.number} timing", 120_000, level.intro.size * INTRO_BEAT_MILLIS)
             for (beat in level.intro) {
                 assertTrue("level ${level.number} has an untitled beat", beat.title.isNotBlank())
                 assertTrue(
@@ -137,6 +141,17 @@ class LevelDesignTest {
                     beat.body.length <= 230,
                 )
             }
+        }
+    }
+
+    @Test
+    fun `each guided lesson has an independent prediction`() {
+        assertEquals(levels.map { it.number }.toSet(), lessonChecks.keys)
+        for ((number, check) in lessonChecks) {
+            assertTrue("missing question for $number", check.question.isNotBlank())
+            assertEquals(2, check.options.distinct().size)
+            assertTrue(check.correct in check.options.indices)
+            assertTrue(check.explanation.isNotBlank())
         }
     }
 

@@ -11,6 +11,7 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.eigenbytes.contextwindow.engine.Visual
 import com.eigenbytes.contextwindow.engine.levelByNumber
+import com.eigenbytes.contextwindow.engine.lessonChecks
 import com.eigenbytes.contextwindow.ui.AppTheme
 import com.eigenbytes.contextwindow.ui.BeatVisual
 import com.eigenbytes.contextwindow.ui.HomeScreen
@@ -18,6 +19,7 @@ import com.eigenbytes.contextwindow.ui.Ink
 import com.eigenbytes.contextwindow.ui.IntroScreen
 import com.eigenbytes.contextwindow.ui.LevelPhase
 import com.eigenbytes.contextwindow.ui.LevelScreen
+import com.eigenbytes.contextwindow.ui.PredictionCard
 import org.junit.Rule
 import org.junit.Test
 
@@ -52,6 +54,17 @@ class ScreenshotTest {
     }
 
     @Test
+    fun predictionFeedback() {
+        paparazzi.snapshot {
+            AppTheme {
+                Column(Modifier.fillMaxWidth().background(Ink.base).padding(22.dp)) {
+                    PredictionCard(lessonChecks.getValue(4), chosen = 1, onChoose = {})
+                }
+            }
+        }
+    }
+
+    @Test
     fun introVisuals() {
         paparazzi.snapshot {
             AppTheme {
@@ -62,7 +75,7 @@ class ScreenshotTest {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Visual.entries.forEach { visual -> BeatVisual(visual, 1f) }
+                    Visual.entries.take(5).forEach { visual -> BeatVisual(visual, 1f) }
                 }
             }
         }
@@ -79,7 +92,7 @@ class ScreenshotTest {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Visual.entries.drop(5).forEach { visual -> BeatVisual(visual, 1f) }
+                    Visual.entries.drop(5).take(5).forEach { visual -> BeatVisual(visual, 1f) }
                 }
             }
         }

@@ -20,154 +20,324 @@ private fun corpus(
 
 private val intro1 = listOf(
     IntroBeat(
-        "Everything is tokens",
-        "Your prompt and the answer are both counted in tokens, and both are billed. Nothing about " +
-            "a short answer makes the question cheap.",
+        "What is a token?",
+        "A token is a piece of text: sometimes a word, sometimes a fragment. The tokenizer splits text before the model reads it. Longer text usually means more tokens.",
+        Visual.TOKENIZE,
+    ),
+    IntroBeat(
+        "The model reads a window",
+        "Think of the context window as the model's working desk. System instructions, your question and supporting documents must fit together before it can answer.",
         Visual.WINDOW,
     ),
     IntroBeat(
-        "Then the bill arrives",
-        "Three documents cost about 1,200 tokens of context. Watch the ledger at the end of the " +
-            "run: every line is something you chose to send.",
-        Visual.LEDGER,
-    ),
-)
-
-private val intro2 = listOf(
-    IntroBeat(
-        "The window is a hard limit",
-        "Forty documents will not fit in 8,192 tokens. There is no partial send and no overflow " +
-            "behaviour to tune, so the request simply does not happen.",
+        "Input is not free",
+        "In this level, three tickets of 400 tokens each add 1,200 tokens before the model produces a single word. The instructions also take up space.",
         Visual.WINDOW,
     ),
     IntroBeat(
-        "Retrieval decides",
-        "Embed the question, pull back the closest few documents, and let the rest stay on disk. " +
-            "You are choosing what the model is allowed to know.",
-        Visual.RETRIEVE,
-    ),
-)
-
-private val intro3 = listOf(
-    IntroBeat(
-        "Noise costs accuracy",
-        "A messy corpus gives you a different answer to the same question each time, because the " +
-            "model is pattern-matching on badly written evidence.",
-        Visual.EXAMPLES,
-    ),
-    IntroBeat(
-        "Examples buy consistency",
-        "Two worked examples cost 512 prompt tokens on every request and hold the answer steady. " +
-            "Reliability is a line item, not a property.",
-        Visual.WINDOW,
-    ),
-)
-
-private val intro4 = listOf(
-    IntroBeat(
-        "k is a decision",
-        "The document you need ranked sixth. Retrieval stops at the cut-off you set, so k=5 returns " +
-            "five confident, incomplete documents.",
-        Visual.RETRIEVE,
-    ),
-    IntroBeat(
-        "Cheap and wrong",
-        "k=6 costs 700 more tokens and answers the question. That is the whole trade: recall has a " +
-            "price, and you pay it or you lose the evidence.",
-        Visual.WINDOW,
-    ),
-)
-
-private val intro5 = listOf(
-    IntroBeat(
-        "Documents are mostly padding",
-        "One relevant passage sits inside 700 tokens of context you do not need. You are paying for " +
-            "the packaging to reach the paragraph.",
-        Visual.CHUNK,
-    ),
-    IntroBeat(
-        "Retrieve passages instead",
-        "Six 256-token chunks fit where two whole documents would not. Same corpus, more coverage, " +
-            "a third of the bill.",
-        Visual.LEDGER,
-    ),
-)
-
-private val intro6 = listOf(
-    IntroBeat(
-        "Summaries lose numbers",
-        "Compaction compresses the history 4:1 and drops whatever looked unimportant. Precise figures " +
-            "almost always look unimportant to a summariser.",
-        Visual.SHRINK,
-    ),
-    IntroBeat(
-        "Look it up instead",
-        "A 48-token tool call replaces an inference with a lookup. It is the cheapest insurance " +
-            "against a confident, wrong number.",
-        Visual.TOOL,
-    ),
-)
-
-private val intro7 = listOf(
-    IntroBeat(
-        "Thinking is output",
-        "Chain of thought is 128 output tokens per answer, billed like any other output. It is not " +
-            "insight the model gets for free.",
+        "Output has a cost too",
+        "Even a short answer adds output tokens. In our simplified game, a standard answer uses 256 tokens. Real providers use different rates for input and output.",
         Visual.THINK,
     ),
     IntroBeat(
-        "Match spend to the question",
-        "Multi-hop questions need the working. A single lookup does not, and paying for it there is " +
-            "pure waste.",
+        "The budget is a bill",
+        "A window determines what fits in one request. A budget determines what you can spend. These are two different limits, and satisfying one does not guarantee the other.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Read the ledger",
+        "Run the first pipeline unchanged. Look for system instructions, context and answer in the ledger. Their total tells you the cost of doing the task once.",
         Visual.LEDGER,
     ),
 )
-
+private val intro2 = listOf(
+    IntroBeat(
+        "A growing knowledge base",
+        "Imagine a help desk with forty 700-token reports. Sending all of them uses 28,000 context tokens, even though the question depends on just a few reports.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "The window is a hard limit",
+        "The model has an 8,192-token window in this level. In the simulator, a request that exceeds it cannot run. The budget is not what causes that failure.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "Retrieval is a search step",
+        "A retriever searches a corpus for text related to the question. It selects candidates before the model reads them, much like searching a document library.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "What top-k means",
+        "Top-k is the number of highest-ranked results you send. If k is three, only three candidates enter the window, regardless of how many are stored on disk.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "Cost versus relevance",
+        "Every returned document consumes tokens, but sending too few may omit important evidence. A larger retrieval set is not automatically a better answer.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Your move",
+        "Try turning on retrieval and adjusting k. Watch both meters. Aim for enough relevant reports to answer the question without filling the window or exhausting the budget.",
+        Visual.LEDGER,
+    ),
+)
+private val intro3 = listOf(
+    IntroBeat(
+        "A messy corpus",
+        "Real incident reports can label the same problem in different ways. Even when evidence is visible, inconsistent or noisy wording can make the model less accurate.",
+        Visual.EXAMPLES,
+    ),
+    IntroBeat(
+        "Show, don't just tell",
+        "A worked example shows an input and the kind of output you want. This is few-shot prompting: it demonstrates a pattern without retraining the model.",
+        Visual.EXAMPLES,
+    ),
+    IntroBeat(
+        "Examples are extra input",
+        "In our game, one example costs 256 input tokens. Two examples add 512 to every request. They occupy context space as well as increasing the token bill.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "Quality can cross a threshold",
+        "The simulator awards success only when its quality score crosses the required floor. Adding examples can help, but does not compensate for missing evidence.",
+        Visual.EXAMPLES,
+    ),
+    IntroBeat(
+        "The trade-off",
+        "More examples can become expensive. A useful example demonstrates the expected reasoning or output format, not a duplicate of the entire document collection.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Your move",
+        "Keep the relevant reports in the window, then experiment with the example count. Look for the smallest number that achieves sufficient quality within budget.",
+        Visual.EXAMPLES,
+    ),
+)
+private val intro4 = listOf(
+    IntroBeat(
+        "The rank is not the truth",
+        "Retrieval ranks documents by similarity to a query. The best match is not always the only source of evidence: an important policy may be ranked lower.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "Recall is coverage",
+        "Recall asks how much of the necessary evidence you retrieved. Precision asks how much retrieved material was useful. The game models whether relevant documents are seen.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "A cutoff has consequences",
+        "If the required policy ranks sixth, k of five misses it. The model may still produce a confident answer, but no reasoning can recover a fact it was never shown.",
+        Visual.RECALL,
+    ),
+    IntroBeat(
+        "More results cost more",
+        "Raising k from five to six adds a 700-token document plus retrieval overhead in this game. You improve coverage at the price of additional spend and window usage.",
+        Visual.RECALL,
+    ),
+    IntroBeat(
+        "Think before spending",
+        "Worked examples and reasoning can improve how evidence is used, but they are not a substitute for evidence. First check whether retrieval included the necessary material.",
+        Visual.THINK,
+    ),
+    IntroBeat(
+        "Your move",
+        "Adjust k and compare the ledger with the verdict. If the answer is wrong while the budget is fine, investigate coverage before spending tokens on additional reasoning.",
+        Visual.LEDGER,
+    ),
+)
+private val intro5 = listOf(
+    IntroBeat(
+        "A document is not a passage",
+        "A long policy document contains many paragraphs that do not answer the current question. Sending the whole file consumes context even for a tiny relevant section.",
+        Visual.CHUNK,
+    ),
+    IntroBeat(
+        "Split before retrieval",
+        "Chunking divides documents into smaller passages. A retriever can select relevant parts instead of whole documents, so more useful text can fit into the model's window.",
+        Visual.CHUNK,
+    ),
+    IntroBeat(
+        "Compare the units",
+        "Six whole 700-token documents use 4,200 context tokens. Six 256-token chunks use 1,536. Smaller retrieval units can change the budget dramatically.",
+        Visual.CHUNK_COMPARE,
+    ),
+    IntroBeat(
+        "Chunks still need context",
+        "A chunk that cuts a sentence or rule away from its surrounding text can lose meaning. In real systems, chunk size, overlap and metadata are design choices.",
+        Visual.CHUNK,
+    ),
+    IntroBeat(
+        "Ranking still matters",
+        "The simulator keeps the evidence ranks the same when chunking is on. Smaller chunks do not rescue relevant evidence that was excluded by your top-k cutoff.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "Your move",
+        "Try the same retrieval count with chunking on and off. Compare context and total spend. Then see if you can preserve the required coverage within budget.",
+        Visual.LEDGER,
+    ),
+)
+private val intro6 = listOf(
+    IntroBeat(
+        "Plausible is not verified",
+        "A language model can generate a number that looks appropriate without checking the source. For exact financial figures, sounding convincing is not enough.",
+        Visual.TOOL,
+    ),
+    IntroBeat(
+        "Compaction saves space",
+        "Summarization or compaction compresses earlier material. Here it keeps one quarter of the original context, but a low-salience figure can disappear from the summary.",
+        Visual.SHRINK,
+    ),
+    IntroBeat(
+        "Lost detail is lost evidence",
+        "If the original source is compressed and the important figure is dropped, the model cannot reliably reconstruct it. A cheaper pipeline may become incorrect.",
+        Visual.SHRINK,
+    ),
+    IntroBeat(
+        "Tools check the world",
+        "A tool lets the model request a lookup from a known data source. Instead of inventing a number, it can ask a system that actually holds the figure.",
+        Visual.TOOL,
+    ),
+    IntroBeat(
+        "A tool is not free",
+        "Our simulator uses a 48-token tool cost. A real tool has input, output, latency and access-control considerations. But a precise lookup can be worth the additional cost.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Your move",
+        "Retrieve relevant invoices and decide whether a lookup is needed. Compare the result before and after compaction. Treat the exact figure as a requirement, not an optional detail.",
+        Visual.TOOL,
+    ),
+)
+private val intro7 = listOf(
+    IntroBeat(
+        "Some questions need several facts",
+        "An audit question may require connecting facts from three separate documents. A single relevant sentence may not be sufficient to explain the underlying control gap.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "Reasoning is work",
+        "A reasoning step can help combine evidence, compare alternatives and draw an inference. In this simulator it adds 128 output tokens per answer.",
+        Visual.THINK,
+    ),
+    IntroBeat(
+        "It changes the bill",
+        "Reasoning consumes output tokens even when the final answer is short. Real models may account for reasoning differently; the game uses a fixed teaching cost.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Evidence comes first",
+        "Reasoning over missing or incorrect evidence cannot magically supply the facts. Retrieval and reasoning solve different problems, and both may be needed.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "Spend deliberately",
+        "A question that asks for a direct lookup rarely needs the same reasoning effort as a multi-document investigation. Choose additional compute when the task benefits.",
+        Visual.THINK,
+    ),
+    IntroBeat(
+        "Your move",
+        "Build a pipeline that retrieves the evidence and test it with and without reasoning. Compare quality and bill, then decide which extra spend makes sense.",
+        Visual.LEDGER,
+    ),
+)
 private val intro8 = listOf(
     IntroBeat(
-        "The API forgets",
-        "Every turn re-sends the whole prefix: the documents, the examples, the conversation. You " +
-            "are charged for all of it, four times over.",
+        "The illusion of memory",
+        "A chat interface feels continuous, but a stateless request needs the relevant conversation and instructions to be supplied again. Saved messages are not free model memory.",
         Visual.TURNS,
     ),
     IntroBeat(
-        "Cache the prefix",
-        "If the prefix never changes, caching charges about a tenth for it. On long conversations " +
-            "this line decides whether the product is viable.",
+        "A prefix repeats",
+        "Imagine four questions about one contract. The retrieved context and stable instructions form a shared prefix. Re-sending them can dominate the token bill.",
+        Visual.TURNS,
+    ),
+    IntroBeat(
+        "Prompt caching",
+        "Some providers reuse computation for an identical eligible prefix. In this game, the repeated context costs one tenth as much when caching is enabled.",
+        Visual.TURNS,
+    ),
+    IntroBeat(
+        "Cache is not extra room",
+        "A cached prefix still occupies context space. It can decrease the price of repeated input, but it cannot make an oversized request fit into the window.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "When caching helps",
+        "Repeated questions with a stable prefix are a good fit. A constantly changing prefix may miss the cache. Real providers have different eligibility and pricing rules.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Your move",
+        "Compare the four-turn ledger with caching on and off. Find the repeated-history row, then check that the cheaper run still answers the questions.",
         Visual.TURNS,
     ),
 )
-
 private val intro9 = listOf(
     IntroBeat(
-        "Some material cannot shrink",
-        "Eight contracts matter, 5,600 tokens, and the window holds 4,096. Chunking is not available " +
-            "when a document has to be read whole.",
-        Visual.SPLIT,
+        "A request can be too large",
+        "Eight contracts of 700 tokens total 5,600 tokens before other instructions. The window in this level is 4,096, so a single request cannot hold them all.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "Not all text can be shortened",
+        "Some documents must remain whole for the task. Chunking or compaction would destroy important relationships or obligations, so those shortcuts are not available here.",
+        Visual.SHRINK,
     ),
     IntroBeat(
         "Split the work",
-        "Each sub-agent gets its own window, so the limit applies per agent rather than per task. You " +
-            "pay a second prompt and get capacity you cannot otherwise reach.",
+        "Sub-agents can use separate model requests and separate context windows. Each works on a slice of the material rather than forcing all documents into one request.",
         Visual.SPLIT,
     ),
-)
-
-private val intro10 = listOf(
     IntroBeat(
-        "Same answer, different bill",
-        "2,984 tokens with chunking and a tool call. 7,492 without. The model is identical in both " +
-            "runs, and so is the answer.",
+        "Two windows, two costs",
+        "Independent windows increase usable capacity, but each request costs tokens. The game includes a second prompt and retrieval overhead when you enable sub-agents.",
         Visual.LEDGER,
     ),
     IntroBeat(
-        "Cost is a design decision",
-        "Budget, window and quality are one problem. Every block you add moves all three, and the " +
-            "ledger is where you find out which way.",
-        Visual.WINDOW,
+        "Combine carefully",
+        "In real systems, a coordinator must reconcile separate results, preserve useful evidence and handle conflicts. Splitting work is not a guarantee of correctness.",
+        Visual.SPLIT,
+    ),
+    IntroBeat(
+        "Your move",
+        "Try retrieving all necessary contracts with one window, then enable isolation. Compare the context meter and ledger; notice total tokens and per-window size are different.",
+        Visual.SPLIT,
     ),
 )
-
+private val intro10 = listOf(
+    IntroBeat(
+        "Bring the concepts together",
+        "An enterprise AI workload rarely has just one constraint. In this level you must use noisy evidence, combine facts, verify an exact figure and stay within budget.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "Make evidence fit",
+        "Retrieve enough relevant results and use appropriate chunks to avoid paying for unnecessary text. First protect evidence coverage; then reduce the cost of carrying it.",
+        Visual.CHUNK,
+    ),
+    IntroBeat(
+        "Spend on the hard part",
+        "Reasoning is useful when several sources must be connected. Check exact figures with a lookup. Neither step needs to be added blindly to every request.",
+        Visual.THINK,
+    ),
+    IntroBeat(
+        "Check instead of guessing",
+        "An exact figure can be verified with a targeted lookup. Without a reliable source, fluent output is not evidence. Look at both the result and the tool line.",
+        Visual.TOOL,
+    ),
+    IntroBeat(
+        "Two pipelines, one answer",
+        "Compare a compact retrieval pipeline with a costly whole-document pipeline. In the game, the same model can solve the task with less spend if the architecture is right.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Your final challenge",
+        "Build your own solution. Keep the window and budget within limits while meeting quality. Run it, learn from the verdict, and try to earn three stars.",
+        Visual.LEDGER,
+    ),
+)
 val levels: List<Level> = listOf(
     Level(
         number = 1,

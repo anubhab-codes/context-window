@@ -18,10 +18,10 @@ class ProgressStore(context: Context) {
 
     fun isUnlocked(number: Int): Boolean = number == 1 || best(number - 1) > 0
 
-    fun seenIntro(number: Int): Boolean = prefs.getBoolean("intro_$number", false)
+    fun seenIntro(number: Int): Boolean = prefs.getBoolean("lesson_v2_$number", false)
 
     fun markIntroSeen(number: Int) {
-        prefs.edit().putBoolean("intro_$number", true).apply()
+        prefs.edit().putBoolean("lesson_v2_$number", true).apply()
     }
 
     fun totalStars(): Int = all().values.sum()

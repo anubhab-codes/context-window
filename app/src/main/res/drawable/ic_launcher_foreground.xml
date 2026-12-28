@@ -1,23 +1,15 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:pathData="M54,54m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0"
-        android:strokeColor="#E3A548"
-        android:strokeWidth="3" />
-    <path
-        android:pathData="M54,54m-11,0a11,11 0,1 1,22 0a11,11 0,1 1,-22 0"
-        android:strokeColor="#3A3F47"
-        android:strokeWidth="1.5" />
-    <path
-        android:pathData="M54,32m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0"
-        android:fillColor="#E3A548" />
-    <path
-        android:pathData="M73.7,64.5m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0"
-        android:fillColor="#A8BED5" />
-    <path
-        android:pathData="M34.3,64.5m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0"
-        android:fillColor="#98C7A5" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Original token crown: all detail fits in the adaptive icon safe zone. -->
+    <path android:pathData="M29,46L42,55L54,34L66,55L79,46L73,70L35,70Z"
+        android:fillColor="#E3A548" android:strokeColor="#F3C477" android:strokeWidth="1.5"
+        android:strokeLineJoin="round" />
+    <path android:pathData="M36,75L72,75" android:strokeColor="#E3A548"
+        android:strokeWidth="3" android:strokeLineCap="round"/>
+    <path android:pathData="M54,49L61,58L54,65L47,58Z" android:fillColor="#151920"/>
+    <path android:pathData="M39,61L44,61L44,66L39,66Z M64,61L69,61L69,66L64,66Z"
+        android:fillColor="#151920"/>
+    <path android:pathData="M54,31m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M29,43m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0 M79,43m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0"
+        android:fillColor="#E3A548"/>
 </vector>

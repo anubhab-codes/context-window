@@ -1,6 +1,6 @@
-# Context Window
+# Game of Tokens
 
-A small Android game about what a language model actually costs.
+An offline Android learning game for engineers getting started with large language models. Learn the fundamentals through animated examples, predictions and hands-on pipeline design.
 
 Ten levels. Each one gives you a task, a corpus, a context window and a token budget.
 You assemble a pipeline out of retrieval, chunking, compaction, examples, thinking,
@@ -14,8 +14,10 @@ the number at the bottom of the ledger is the lesson.
   <img src="docs/screenshots/home.png" width="200" alt="Level map">
   <img src="docs/screenshots/intro.png" width="200" alt="Animated concept intro">
   <img src="docs/screenshots/levelBuild.png" width="200" alt="Pipeline builder">
-  <img src="docs/screenshots/levelResult.png" width="200" alt="Ledger and verdict">
+  <img src="docs/screenshots/prediction.png" width="200" alt="Prediction with feedback">
 </p>
+
+[See the ledger and verdict](docs/screenshots/levelResult.png).
 
 ## Install
 
@@ -23,14 +25,12 @@ Download the APK from the [latest release](https://github.com/anubhab-codes/cont
 and open it on an Android 8.0 (API 26) or newer device. You will need to allow installation
 from unknown sources for your browser or file manager.
 
-Releases are signed with a key held in the repository's Actions secrets, so updates install
-over older versions. If you are installing over a build from before 1.1.1, uninstall once.
+Releases use the configured Actions release key when available; otherwise the APK is debug-signed.
+Android can update an installed copy only if its signing key matches. If installation is refused, do not uninstall until you are comfortable losing locally saved stars and lesson progress. Check the signing note on the release.
 
 ## Play
 
-1. Each level opens with a short animated explainer: two beats that show what the block
-   this level introduces actually does, before you are graded on it. It plays itself,
-   advances on tap, and is skippable. **How this works** on the level brief replays it.
+1. Each new level opens with a two-minute guided lesson: six animated beats, 20 seconds each. Pause, replay, go back, advance or skip at any time. A short, optional prediction explains the outcome without affecting stars. **How this works** replays the lesson.
 2. Read the brief. It tells you what the task needs, and what the corpus looks like.
 3. Assemble a pipeline. The two meters update as you change it: the window is a hard limit,
    the budget is a bill.
@@ -49,10 +49,13 @@ until blocks spill, twelve documents with three pulled into the window, a docume
 into chunks, a bar compacting to a quarter and dropping the figure, four turns collapsing
 to a tenth of their cost once cached.
 
-Ten diagrams cover the whole game, and levels declare which ones they use:
+Thirteen diagrams cover the whole game, and levels declare which ones they use:
 
 | Visual | Shows |
 |---|---|
+| `TOKENIZE` | illustrative text split into token pieces |
+| `RECALL` | the top-k cutoff misses or includes required evidence |
+| `CHUNK_COMPARE` | the context cost of six documents versus six chunks |
 | `WINDOW` | token blocks arriving, filling, overflowing |
 | `RETRIEVE` | 12 candidates, top-k entering the window |
 | `CHUNK` | one document split, a single chunk retrieved |
@@ -65,7 +68,7 @@ Ten diagrams cover the whole game, and levels declare which ones they use:
 | `LEDGER` | the same answer billed two ways |
 
 The beats are data (`IntroBeat` in `engine/Intro.kt`), so the content is covered by the
-same test suite as the levels: every level needs at least two beats, every beat needs a
+same test suite as the levels: every level needs exactly six beats, every beat needs a
 title and a body between 80 and 230 characters, and every visual in the vocabulary has to
 be used somewhere.
 
@@ -139,5 +142,7 @@ The engine has no Android dependencies, so the level design is testable as plain
 naive approach fails for the reason the level teaches, and that no solution uses a block the
 level does not offer. Changing a number in `Levels.kt` without re-running the tests is how
 this game would quietly stop teaching anything.
+
+The simulation deliberately simplifies pricing, quality and context usage. Real models and providers have different limits, billing and caching rules. No API key or external model is needed.
 
 Built by [Anubhab Ghosh](https://eigenbytes.com).

@@ -1,5 +1,7 @@
 package com.eigenbytes.contextwindow.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -115,6 +117,8 @@ fun LevelScreen(
                 Meters(result, level)
                 Spacer(Modifier.height(22.dp))
                 Text("PIPELINE", style = Mono, color = Ink.muted)
+                Spacer(Modifier.height(4.dp))
+                Text("Try one change at a time. The meters show estimated context and cost; run to test quality.", style = MaterialTheme.typography.bodyMedium, color = Ink.muted)
                 Spacer(Modifier.height(10.dp))
                 Block.entries.filter { it in level.allowed }.forEach { block ->
                     BlockRow(block, config) { config = it }
@@ -220,7 +224,10 @@ private fun Meters(result: Result, level: Level) {
 @Composable
 private fun Meter(label: String, used: Int, limit: Int) {
     val over = used > limit
-    val fraction = if (limit == 0) 0f else (used.toFloat() / limit).coerceIn(0f, 1f)
+    val fraction by animateFloatAsState(
+        targetValue = if (limit == 0) 0f else (used.toFloat() / limit).coerceIn(0f, 1f),
+        animationSpec = tween(350), label = label,
+    )
     Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -311,7 +318,7 @@ private fun BlockRow(block: Block, config: Config, onChange: (Config) -> Unit) {
         if (block == Block.RETRIEVE && config.retrieve) {
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("k", style = Mono, color = Ink.muted)
+                Text("Top-k", style = Mono, color = Ink.muted)
                 Spacer(Modifier.width(10.dp))
                 Stepper(config.k, 1, 12) { onChange(config.copy(k = it)) }
             }
@@ -441,10 +448,17 @@ private fun Verdict(level: Level, config: Config, result: Result) {
         )
         if (solved) {
             Spacer(Modifier.height(10.dp))
+            var revealedStars by remember(result) { androidx.compose.runtime.mutableIntStateOf(0) }
+            LaunchedEffect(result) {
+                repeat(result.stars) {
+                    delay(160)
+                    revealedStars = it + 1
+                }
+            }
             Text(
-                "★".repeat(result.stars) + "☆".repeat(3 - result.stars),
+                "★".repeat(revealedStars) + "☆".repeat(3 - revealedStars),
                 color = Ink.amber,
-                fontSize = 20.sp,
+                fontSize = 24.sp,
             )
         }
     }

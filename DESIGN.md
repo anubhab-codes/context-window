@@ -60,12 +60,15 @@ prefix`, where the repeated prefix is the context re-sent on turns 2..n at full 
 
 ## Explainers
 
-Every level opens with two beats of `IntroBeat(title, body, visual)`. The player animates a
-single float from 0 to 1 over 2.6 seconds and each diagram maps that float onto its own
+Every level opens with six beats of `IntroBeat(title, body, visual)`. The player animates a
+single float from 0 to 1 over 5 seconds and each diagram maps that float onto its own
 geometry, so the motion is deterministic and needs no timeline data:
 
 | Visual | Mapping |
 |---|---|
+| `TOKENIZE` | text separated into illustrative token pieces |
+| `RECALL` | cutoff switches from 5 to 6 to include required evidence |
+| `CHUNK_COMPARE` | 4,200 versus 1,536 context tokens |
 | `WINDOW` | blocks arriving 4 → 16 into 10 slots; surplus drawn below in red |
 | `RETRIEVE` | 12 candidates; the first 3 light up once progress passes 0.45 |
 | `CHUNK` | 3 chunks; the middle one lights at 0.4 |
@@ -77,7 +80,7 @@ geometry, so the motion is deterministic and needs no timeline data:
 | `SPLIT` | one window with an overflow segment becomes two windows at 69% |
 | `LEDGER` | two bars scaled against 7,492, growing with progress |
 
-Beats advance themselves after 5.8 seconds, or on tap. A level's intro is shown once and
+Beats advance after 20 seconds (two minutes per lesson), or via Next. Pause, replay, back and skip are available. The final prediction is optional and does not change game scoring. A level's intro is shown once and
 recorded in preferences; **How this works** replays it, and skipping still marks it seen.
 
 Content is held to a test rather than a style guide: at least two beats per level, a title,
