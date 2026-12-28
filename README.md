@@ -1,6 +1,6 @@
 # Game of Tokens
 
-An offline Android learning game for engineers getting started with large language models. Learn the fundamentals through animated examples, predictions and hands-on pipeline design.
+An offline Android and web learning game for engineers getting started with large language models. Learn the fundamentals through animated examples, predictions and hands-on pipeline design.
 
 Ten levels. Each one gives you a task, a corpus, a context window and a token budget.
 You assemble a pipeline out of retrieval, chunking, compaction, examples, thinking,
@@ -19,7 +19,13 @@ the number at the bottom of the ledger is the lesson.
 
 [See the guided simulation](docs/screenshots/simulation.png) · [Evidence map and retrieval math](docs/screenshots/retrieval.png) · [Window overflow](docs/screenshots/overflow.png) · [Ledger and verdict](docs/screenshots/levelResult.png).
 
-## Install
+## Play or install the web edition (free)
+
+[Open Game of Tokens on EigenBytes](https://eigenbytes.com/game-of-tokens/) on Android, iPhone or desktop. Play directly in the browser, or use **Install app** / Add to Home Screen. After the initial load, the service worker supports offline play. Browser stars and progress are saved locally and are separate from the native Android app.
+
+The standalone PWA lives in `web/` with no runtime dependencies. `npm test` runs the deterministic browser engine tests; `python3 scripts/extract-levels.py` regenerates the lesson and level data from the Kotlin sources. Host the contents of `web/` at a dedicated HTTPS directory (relative URLs and service worker scope are intentionally local). EigenBytes publishes the same static assets at `/game-of-tokens/`.
+
+## Install Android APK
 
 Version 1.3 uses the new app ID `com.eigenbytes.gameoftokens` so it can install alongside Context Window / Game of Tokens v1.2. Existing progress remains with the old app; the new app starts a new game.
 
