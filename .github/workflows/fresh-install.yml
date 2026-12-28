@@ -1,0 +1,48 @@
+name: Android fresh-install smoke test
+on:
+  push:
+    branches: [qa/android-install]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download the exact published APK
+        run: |
+          curl --fail --location --retry 3 https://github.com/anubhab-codes/context-window/releases/download/v1.2.0/game-of-tokens-v1.2.0.apk --output /tmp/game-of-tokens.apk
+          sha256sum /tmp/game-of-tokens.apk
+          unzip -tq /tmp/game-of-tokens.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs /tmp/game-of-tokens.apk
+      - name: Set up fresh Android emulator
+        run: |
+          sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd --force --name tokens-qa --package "system-images;android-35;google_apis;x86_64"
+          sudo chmod 666 /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd tokens-qa -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == "1" ]]; do sleep 3; done'
+          adb shell input keyevent 82
+      - name: Install and launch as a new user
+        run: |
+          adb shell pm list packages | grep -F com.eigenbytes.contextwindow && exit 1 || true
+          adb install /tmp/game-of-tokens.apk
+          adb shell am start -W -n com.eigenbytes.contextwindow/com.eigenbytes.contextwindow.MainActivity
+          sleep 5
+          adb shell pidof com.eigenbytes.contextwindow
+          adb shell uiautomator dump /sdcard/window.xml
+          adb pull /sdcard/window.xml /tmp/window.xml
+          grep -i 'GAME OF TOKENS' /tmp/window.xml
+          adb exec-out screencap -p > /tmp/installed-game.png
+      - name: Install evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-install-evidence
+          path: |
+            /tmp/emulator.log
+            /tmp/window.xml
+            /tmp/installed-game.png
+          if-no-files-found: warn
