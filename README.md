@@ -17,7 +17,7 @@ the number at the bottom of the ledger is the lesson.
   <img src="docs/screenshots/prediction.png" width="200" alt="Prediction with feedback">
 </p>
 
-[See the ledger and verdict](docs/screenshots/levelResult.png).
+[See the guided simulation](docs/screenshots/simulation.png) · [Evidence map and retrieval math](docs/screenshots/retrieval.png) · [Window overflow](docs/screenshots/overflow.png) · [Ledger and verdict](docs/screenshots/levelResult.png).
 
 ## Install
 
