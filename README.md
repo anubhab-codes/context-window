@@ -14,8 +14,10 @@ the number at the bottom of the ledger is the lesson.
   <img src="docs/screenshots/home.png" width="200" alt="Level map">
   <img src="docs/screenshots/intro.png" width="200" alt="Animated concept intro">
   <img src="docs/screenshots/levelBuild.png" width="200" alt="Pipeline builder">
-  <img src="docs/screenshots/levelResult.png" width="200" alt="Ledger and verdict">
+  <img src="docs/screenshots/prediction.png" width="200" alt="Prediction with feedback">
 </p>
+
+[See the ledger and verdict](docs/screenshots/levelResult.png).
 
 ## Install
 
