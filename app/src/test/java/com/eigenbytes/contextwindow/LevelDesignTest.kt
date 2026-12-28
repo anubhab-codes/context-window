@@ -220,6 +220,16 @@ class LevelDesignTest {
     }
 
     @Test
+    fun `evidence map makes the top k cutoff visible`() {
+        val level = levelByNumber(4)
+        val miss = simulate(level, Config(retrieve = true, k = 5)).steps.single { it.label == "Retrieval" }.selection!!
+        val hit = simulate(level, Config(retrieve = true, k = 6)).steps.single { it.label == "Retrieval" }.selection!!
+        assertTrue(miss.tiles.single { it.rank == 6 }.needed)
+        assertTrue(!miss.tiles.single { it.rank == 6 }.selected)
+        assertTrue(hit.tiles.single { it.rank == 6 }.retained)
+    }
+
+    @Test
     fun `compaction and tool calls are charged once and not twice`() {
         val level = levelByNumber(6)
         val compact = simulate(level, level.solution.copy(compact = true))

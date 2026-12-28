@@ -9,15 +9,21 @@ import kotlin.math.roundToInt
 fun simulate(level: Level, config: Config): Result {
     val steps = mutableListOf<Step>()
     fun add(label: String, detail: String, tokens: Int, kind: StepKind, explanation: String,
-        calculation: String, vararg bars: TraceBar) {
-        steps += Step(label, detail, tokens, kind, explanation, calculation, bars.toList())
+        calculation: String, vararg bars: TraceBar, selection: TraceSelection? = null) {
+        steps += Step(label, detail, tokens, kind, explanation, calculation, bars.toList(), selection)
     }
     val evidence = level.docs.filter { it.evidence }
     val documentTokens = level.docs.sumOf { it.tokens }
     val k = if (config.retrieve) config.k.coerceAtLeast(1) else level.docs.size
-    val picked = if (config.retrieve) level.docs.sortedWith(
-        compareByDescending<Doc> { it.relevance }.thenBy { it.id },
-    ).take(k) else level.docs
+    val ranked = level.docs.sortedWith(compareByDescending<Doc> { it.relevance }.thenBy { it.id })
+    val picked = if (config.retrieve) ranked.take(k) else level.docs
+    val pickedIds = picked.map { it.id }.toSet()
+    fun selection(afterCompaction: Boolean = false): TraceSelection =
+        TraceSelection(ranked.take(12).mapIndexed { index, doc ->
+            val selected = doc.id in pickedIds
+            val retained = selected && !(afterCompaction && config.compact && doc.evidence && doc.salience < 0.5)
+            TraceTile(index + 1, selected, doc.evidence, retained)
+        }, level.docs.size)
     var covered = evidence.count { e -> picked.any { it.id == e.id } }
     val evidenceTotal = evidence.size
     var coverage = if (evidence.isEmpty()) 1.0 else covered.toDouble() / evidenceTotal
@@ -36,7 +42,8 @@ fun simulate(level: Level, config: Config): Result {
             "The query is converted to an embedding (a numeric representation). The retriever ranks documents and returns the top k. Only those results can provide evidence to the model. A low cutoff can miss essential facts.",
             "${Cost.EMBED} embed + ${k} × ${Cost.PER_ITEM} items = ${fmt(retrievalCost)}",
             TraceBar("Docs selected", picked.size, level.docs.size, TraceTone.BLUE),
-            TraceBar("Required evidence found", covered, evidenceTotal, if (covered == evidenceTotal) TraceTone.GREEN else TraceTone.RED))
+            TraceBar("Required evidence found", covered, evidenceTotal, if (covered == evidenceTotal) TraceTone.GREEN else TraceTone.RED),
+            selection = selection())
     }
 
     if (config.retrieve && config.chunk) {
@@ -58,7 +65,8 @@ fun simulate(level: Level, config: Config): Result {
             "${fmt(rawContext)} × 25% = ${fmt(context)} context tokens; ${Cost.COMPACT} token compaction cost",
             TraceBar("Before compaction", rawContext, rawContext, TraceTone.NEUTRAL),
             TraceBar("Retained text", context, rawContext, TraceTone.GREEN),
-            TraceBar("Required evidence retained", covered, evidenceTotal, if (lost > 0) TraceTone.RED else TraceTone.GREEN))
+            TraceBar("Required evidence retained", covered, evidenceTotal, if (lost > 0) TraceTone.RED else TraceTone.GREEN),
+            selection = selection(afterCompaction = true))
     }
 
     add("Context", if (config.retrieve) "${picked.size} selected results enter the window" else "All ${level.docs.size} documents enter the window",
@@ -67,7 +75,8 @@ fun simulate(level: Level, config: Config): Result {
         "${if (config.compact) "Compressed context" else "Selected text"} = ${fmt(context)} tokens",
         TraceBar("Corpus before selection", documentTokens, maxOf(documentTokens, context), TraceTone.NEUTRAL),
         TraceBar("Text sent", context, maxOf(documentTokens, context), TraceTone.AMBER),
-        TraceBar("Evidence retained", covered, evidenceTotal, if (covered == evidenceTotal) TraceTone.GREEN else TraceTone.RED))
+        TraceBar("Evidence retained", covered, evidenceTotal, if (covered == evidenceTotal) TraceTone.GREEN else TraceTone.RED),
+        selection = if (config.retrieve) null else selection(afterCompaction = true))
 
     if (config.subAgents) {
         add("Sub-agents", "Split context into two isolated windows", Cost.SUB_AGENT, StepKind.PROMPT,

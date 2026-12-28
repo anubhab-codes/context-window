@@ -43,6 +43,7 @@ import com.eigenbytes.contextwindow.engine.Step
 import com.eigenbytes.contextwindow.engine.StepKind
 import com.eigenbytes.contextwindow.engine.TraceBar
 import com.eigenbytes.contextwindow.engine.TraceTone
+import com.eigenbytes.contextwindow.engine.TraceSelection
 import kotlinx.coroutines.delay
 
 private fun toneColor(tone: TraceTone): Color = when (tone) {
@@ -174,6 +175,10 @@ internal fun SimulationFrame(frame: Step, subtotal: Int, budget: Int) {
             TraceGauge(bar)
             Spacer(Modifier.height(10.dp))
         }
+        frame.selection?.let {
+            SelectionMap(it)
+            Spacer(Modifier.height(14.dp))
+        }
         if (frame.calculation.isNotBlank()) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Ink.base).padding(12.dp)) {
                 Text("THE MATH", style = Mono, fontSize = 10.sp, color = Ink.muted)
@@ -189,6 +194,35 @@ internal fun SimulationFrame(frame: Step, subtotal: Int, budget: Int) {
         TraceGauge(TraceBar("Running projected spend", subtotal, budget,
             if (subtotal > budget) TraceTone.RED else TraceTone.AMBER))
     }
+}
+
+@Composable
+private fun SelectionMap(selection: TraceSelection) {
+    Text("EVIDENCE MAP · RANKED DOCUMENTS", style = Mono, fontSize = 10.sp, color = Ink.muted)
+    Spacer(Modifier.height(6.dp))
+    selection.tiles.chunked(4).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            row.forEach { tile ->
+                val (color, label) = when {
+                    tile.needed && tile.retained -> Ink.success to "needed ✓"
+                    tile.needed && !tile.retained -> Ink.danger to "missing"
+                    tile.selected -> Ink.amber to "selected"
+                    else -> Ink.muted to "outside"
+                }
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(7.dp))
+                    .background(color.copy(alpha = 0.10f))
+                    .border(1.dp, color.copy(alpha = 0.55f), RoundedCornerShape(7.dp))
+                    .padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("#${tile.rank}", color = color, style = Mono)
+                    Text(label, color = color, fontSize = 10.sp)
+                }
+            }
+            repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+        Spacer(Modifier.height(5.dp))
+    }
+    Text("Showing ${selection.tiles.size} of ${selection.corpusSize} ranked documents. Green = required evidence retained; red = missing required evidence.", color = Ink.muted,
+        style = MaterialTheme.typography.bodyMedium, fontSize = 11.sp)
 }
 
 @Composable

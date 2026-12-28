@@ -36,11 +36,16 @@ import re, subprocess, time, xml.etree.ElementTree as ET
 def adb(*args):
     return subprocess.check_output(['adb', *args], text=True)
 def xml():
+    adb('shell','rm','-f','/sdcard/window.xml')
     adb('shell','uiautomator','dump','/sdcard/window.xml')
     return ET.fromstring(adb('shell','cat','/sdcard/window.xml'))
 def match(fragment, action=False):
     for attempt in range(11):
-        root=xml()
+        try:
+            root=xml()
+        except (subprocess.CalledProcessError, ET.ParseError):
+            time.sleep(0.7)
+            continue
         for node in root.iter('node'):
             title=' '.join([node.get('text',''),node.get('content-desc','')])
             if fragment.lower() in title.lower():

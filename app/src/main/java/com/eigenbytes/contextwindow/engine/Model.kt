@@ -89,6 +89,8 @@ enum class StepKind { PROMPT, CONTEXT, RETRIEVAL, COMPRESSION, TOOL, COMPLETION,
 
 enum class TraceTone { AMBER, BLUE, GREEN, RED, NEUTRAL }
 data class TraceBar(val label: String, val value: Int, val limit: Int, val tone: TraceTone = TraceTone.AMBER)
+data class TraceTile(val rank: Int, val selected: Boolean, val needed: Boolean, val retained: Boolean)
+data class TraceSelection(val tiles: List<TraceTile>, val corpusSize: Int)
 
 data class Step(
     val label: String,
@@ -98,6 +100,7 @@ data class Step(
     val explanation: String = "",
     val calculation: String = "",
     val bars: List<TraceBar> = emptyList(),
+    val selection: TraceSelection? = null,
 )
 
 enum class Failure { OVERFLOW, BUDGET, QUALITY }
