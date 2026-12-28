@@ -2,6 +2,9 @@ package com.eigenbytes.contextwindow.engine
 
 /** The small visual vocabulary the level intros are built from. */
 enum class Visual {
+    TOKENIZE,
+    RECALL,
+    CHUNK_COMPARE,
     WINDOW,
     RETRIEVE,
     CHUNK,

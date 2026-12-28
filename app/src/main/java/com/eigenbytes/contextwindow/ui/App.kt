@@ -65,7 +65,8 @@ fun App() {
                         onIntro = { route = Route.Intro(level.number) },
                         onNext = {
                             route = if (level.number < levels.size) {
-                                Route.Level(level.number + 1)
+                                if (store.seenIntro(level.number + 1)) Route.Level(level.number + 1)
+                                else Route.Intro(level.number + 1)
                             } else {
                                 Route.Home
                             }

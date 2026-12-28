@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ContextWindow"
+rootProject.name = "GameOfTokens"
 include(":app")

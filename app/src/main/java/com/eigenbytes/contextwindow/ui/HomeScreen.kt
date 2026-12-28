@@ -1,5 +1,6 @@
 package com.eigenbytes.contextwindow.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,9 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eigenbytes.contextwindow.R
 import com.eigenbytes.contextwindow.engine.levels
 
 @Composable
@@ -49,7 +52,12 @@ fun HomeScreen(
             .padding(horizontal = 22.dp),
     ) {
         Spacer(Modifier.height(36.dp))
-        Text("context window", style = Mono, color = Ink.amber)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null,
+                modifier = Modifier.size(44.dp))
+            Spacer(Modifier.width(4.dp))
+            Text("GAME OF TOKENS", style = Mono, color = Ink.amber)
+        }
         Spacer(Modifier.height(14.dp))
         Text(
             "Ten levels.\nOne token budget.",
@@ -58,12 +66,14 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(14.dp))
         Text(
-            "Build a pipeline, run it, and read the ledger. Every level costs tokens you do not " +
-                "have, and the bill tells you which decision was expensive.",
+            "Learn a concept, predict the outcome, then build a pipeline. Every level is a new challenge " +
+                "in making AI work within its token budget.",
             style = MaterialTheme.typography.bodyMedium,
             color = Ink.muted,
         )
 
+        Spacer(Modifier.height(12.dp))
+        Text("10 guided missions · ~2-minute lessons · offline simulator", style = MaterialTheme.typography.labelSmall, color = Ink.amber)
         Spacer(Modifier.height(26.dp))
         ProgressBar(earned = earned, total = total)
 
