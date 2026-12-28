@@ -58,6 +58,33 @@ Spend is `24 + retrieval + context + examples + compaction + sub-agents + answer
 prefix`, where the repeated prefix is the context re-sent on turns 2..n at full price, or at
 10% when the cache is on.
 
+## Explainers
+
+Every level opens with two beats of `IntroBeat(title, body, visual)`. The player animates a
+single float from 0 to 1 over 2.6 seconds and each diagram maps that float onto its own
+geometry, so the motion is deterministic and needs no timeline data:
+
+| Visual | Mapping |
+|---|---|
+| `WINDOW` | blocks arriving 4 → 16 into 10 slots; surplus drawn below in red |
+| `RETRIEVE` | 12 candidates; the first 3 light up once progress passes 0.45 |
+| `CHUNK` | 3 chunks; the middle one lights at 0.4 |
+| `EXAMPLES` | 0 → 3 examples; quality 72% → 82%, green once it clears the 80% bar |
+| `SHRINK` | context width 100% → 25%; the dropped figure is named past halfway |
+| `TOOL` | `£2,4??` becomes `£2,480` and the lookup box reads "verified" |
+| `THINK` | thinking bar grows to a third of the output split |
+| `TURNS` | four turns at full width, collapsing to a tenth once cached |
+| `SPLIT` | one window with an overflow segment becomes two windows at 69% |
+| `LEDGER` | two bars scaled against 7,492, growing with progress |
+
+Beats advance themselves after 5.8 seconds, or on tap. A level's intro is shown once and
+recorded in preferences; **How this works** replays it, and skipping still marks it seen.
+
+Content is held to a test rather than a style guide: at least two beats per level, a title,
+and a body between 80 and 230 characters so it fills a phone screen without scrolling. The
+`every visual in the vocabulary is used` test fails if a diagram is added and never wired
+into a level, or removed from the vocabulary while still referenced.
+
 ## Stars
 
 | Stars | Condition |

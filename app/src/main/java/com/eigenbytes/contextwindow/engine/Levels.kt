@@ -18,9 +18,160 @@ private fun corpus(
     )
 }
 
+private val intro1 = listOf(
+    IntroBeat(
+        "Everything is tokens",
+        "Your prompt and the answer are both counted in tokens, and both are billed. Nothing about " +
+            "a short answer makes the question cheap.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "Then the bill arrives",
+        "Three documents cost about 1,200 tokens of context. Watch the ledger at the end of the " +
+            "run: every line is something you chose to send.",
+        Visual.LEDGER,
+    ),
+)
+
+private val intro2 = listOf(
+    IntroBeat(
+        "The window is a hard limit",
+        "Forty documents will not fit in 8,192 tokens. There is no partial send and no overflow " +
+            "behaviour to tune, so the request simply does not happen.",
+        Visual.WINDOW,
+    ),
+    IntroBeat(
+        "Retrieval decides",
+        "Embed the question, pull back the closest few documents, and let the rest stay on disk. " +
+            "You are choosing what the model is allowed to know.",
+        Visual.RETRIEVE,
+    ),
+)
+
+private val intro3 = listOf(
+    IntroBeat(
+        "Noise costs accuracy",
+        "A messy corpus gives you a different answer to the same question each time, because the " +
+            "model is pattern-matching on badly written evidence.",
+        Visual.EXAMPLES,
+    ),
+    IntroBeat(
+        "Examples buy consistency",
+        "Two worked examples cost 512 prompt tokens on every request and hold the answer steady. " +
+            "Reliability is a line item, not a property.",
+        Visual.WINDOW,
+    ),
+)
+
+private val intro4 = listOf(
+    IntroBeat(
+        "k is a decision",
+        "The document you need ranked sixth. Retrieval stops at the cut-off you set, so k=5 returns " +
+            "five confident, incomplete documents.",
+        Visual.RETRIEVE,
+    ),
+    IntroBeat(
+        "Cheap and wrong",
+        "k=6 costs 700 more tokens and answers the question. That is the whole trade: recall has a " +
+            "price, and you pay it or you lose the evidence.",
+        Visual.WINDOW,
+    ),
+)
+
+private val intro5 = listOf(
+    IntroBeat(
+        "Documents are mostly padding",
+        "One relevant passage sits inside 700 tokens of context you do not need. You are paying for " +
+            "the packaging to reach the paragraph.",
+        Visual.CHUNK,
+    ),
+    IntroBeat(
+        "Retrieve passages instead",
+        "Six 256-token chunks fit where two whole documents would not. Same corpus, more coverage, " +
+            "a third of the bill.",
+        Visual.LEDGER,
+    ),
+)
+
+private val intro6 = listOf(
+    IntroBeat(
+        "Summaries lose numbers",
+        "Compaction compresses the history 4:1 and drops whatever looked unimportant. Precise figures " +
+            "almost always look unimportant to a summariser.",
+        Visual.SHRINK,
+    ),
+    IntroBeat(
+        "Look it up instead",
+        "A 48-token tool call replaces an inference with a lookup. It is the cheapest insurance " +
+            "against a confident, wrong number.",
+        Visual.TOOL,
+    ),
+)
+
+private val intro7 = listOf(
+    IntroBeat(
+        "Thinking is output",
+        "Chain of thought is 128 output tokens per answer, billed like any other output. It is not " +
+            "insight the model gets for free.",
+        Visual.THINK,
+    ),
+    IntroBeat(
+        "Match spend to the question",
+        "Multi-hop questions need the working. A single lookup does not, and paying for it there is " +
+            "pure waste.",
+        Visual.LEDGER,
+    ),
+)
+
+private val intro8 = listOf(
+    IntroBeat(
+        "The API forgets",
+        "Every turn re-sends the whole prefix: the documents, the examples, the conversation. You " +
+            "are charged for all of it, four times over.",
+        Visual.TURNS,
+    ),
+    IntroBeat(
+        "Cache the prefix",
+        "If the prefix never changes, caching charges about a tenth for it. On long conversations " +
+            "this line decides whether the product is viable.",
+        Visual.TURNS,
+    ),
+)
+
+private val intro9 = listOf(
+    IntroBeat(
+        "Some material cannot shrink",
+        "Eight contracts matter, 5,600 tokens, and the window holds 4,096. Chunking is not available " +
+            "when a document has to be read whole.",
+        Visual.SPLIT,
+    ),
+    IntroBeat(
+        "Split the work",
+        "Each sub-agent gets its own window, so the limit applies per agent rather than per task. You " +
+            "pay a second prompt and get capacity you cannot otherwise reach.",
+        Visual.SPLIT,
+    ),
+)
+
+private val intro10 = listOf(
+    IntroBeat(
+        "Same answer, different bill",
+        "2,984 tokens with chunking and a tool call. 7,492 without. The model is identical in both " +
+            "runs, and so is the answer.",
+        Visual.LEDGER,
+    ),
+    IntroBeat(
+        "Cost is a design decision",
+        "Budget, window and quality are one problem. Every block you add moves all three, and the " +
+            "ledger is where you find out which way.",
+        Visual.WINDOW,
+    ),
+)
+
 val levels: List<Level> = listOf(
     Level(
         number = 1,
+        intro = intro1,
         chapter = "Prompt",
         title = "First prompt",
         brief = "Three support tickets and a question that only needs two of them. Paste everything " +
@@ -44,6 +195,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 2,
+        intro = intro2,
         chapter = "Prompt",
         title = "The corpus grows",
         brief = "The same question, but now it sits on top of forty documents. Paste them all in and " +
@@ -67,6 +219,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 3,
+        intro = intro3,
         chapter = "Prompt",
         title = "Quality floor",
         brief = "Retrieval gets you under the window, but this corpus is messy and the answers come " +
@@ -91,6 +244,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 4,
+        intro = intro4,
         chapter = "Retrieve",
         title = "Recall",
         brief = "The evidence you need ranked sixth, not first. Retrieval stops at the cut-off you " +
@@ -116,6 +270,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 5,
+        intro = intro5,
         chapter = "Retrieve",
         title = "Chunking",
         brief = "Same corpus, same question, a third of the budget. You cannot afford six whole " +
@@ -139,6 +294,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 6,
+        intro = intro6,
         chapter = "Reason",
         title = "The exact figure",
         brief = "This one asks for a number. Retrieved context is enough to sound plausible and not " +
@@ -164,6 +320,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 7,
+        intro = intro7,
         chapter = "Reason",
         title = "Reasoning",
         brief = "The question needs three documents combined, and the corpus is noisy. Retrieval " +
@@ -189,6 +346,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 8,
+        intro = intro8,
         chapter = "Operate",
         title = "The conversation",
         brief = "Four turns over the same documents. Nothing changes between turns, and you are " +
@@ -213,6 +371,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 9,
+        intro = intro9,
         chapter = "Operate",
         title = "Isolation",
         brief = "Eight documents matter and the window holds five. Chunking is not available here: " +
@@ -236,6 +395,7 @@ val levels: List<Level> = listOf(
     ),
     Level(
         number = 10,
+        intro = intro10,
         chapter = "Operate",
         title = "Everything at once",
         brief = "A reasoning question, an exact figure, a noisy corpus, and a budget that only works " +

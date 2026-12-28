@@ -58,6 +58,7 @@ fun LevelScreen(
     onBack: () -> Unit,
     onSolved: (Int, Int) -> Unit,
     onNext: () -> Unit,
+    onIntro: () -> Unit = {},
     initialPhase: LevelPhase = LevelPhase.BRIEF,
     initialConfig: Config = Config(),
 ) {
@@ -108,7 +109,7 @@ fun LevelScreen(
         Spacer(Modifier.height(14.dp))
 
         when (phase) {
-            LevelPhase.BRIEF -> Brief(level) { phase = LevelPhase.BUILD }
+            LevelPhase.BRIEF -> Brief(level, onIntro) { phase = LevelPhase.BUILD }
 
             LevelPhase.BUILD -> {
                 Meters(result, level)
@@ -163,7 +164,7 @@ fun LevelScreen(
 }
 
 @Composable
-private fun Brief(level: Level, onStart: () -> Unit) {
+private fun Brief(level: Level, onIntro: () -> Unit, onStart: () -> Unit) {
     Text(level.brief, style = MaterialTheme.typography.bodyMedium, color = Ink.soft)
     Spacer(Modifier.height(18.dp))
     Column(
@@ -188,6 +189,8 @@ private fun Brief(level: Level, onStart: () -> Unit) {
     }
     Spacer(Modifier.height(24.dp))
     PrimaryButton("Assemble the pipeline", onStart)
+    Spacer(Modifier.height(10.dp))
+    SecondaryButton("How this works", onIntro)
     Spacer(Modifier.height(32.dp))
 }
 

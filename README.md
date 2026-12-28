@@ -11,10 +11,10 @@ It is not a quiz. Nothing is hidden behind trivia: the simulation is determinist
 the number at the bottom of the ledger is the lesson.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="220" alt="Level map">
-  <img src="docs/screenshots/levelBrief.png" width="220" alt="Level brief">
-  <img src="docs/screenshots/levelBuild.png" width="220" alt="Pipeline builder">
-  <img src="docs/screenshots/levelResult.png" width="220" alt="Ledger and verdict">
+  <img src="docs/screenshots/home.png" width="200" alt="Level map">
+  <img src="docs/screenshots/intro.png" width="200" alt="Animated concept intro">
+  <img src="docs/screenshots/levelBuild.png" width="200" alt="Pipeline builder">
+  <img src="docs/screenshots/levelResult.png" width="200" alt="Ledger and verdict">
 </p>
 
 ## Install
@@ -28,16 +28,46 @@ over an existing copy, uninstall the old one first.
 
 ## Play
 
-1. Read the brief. It tells you what the task needs, and what the corpus looks like.
-2. Assemble a pipeline. The two meters update as you change it: the window is a hard limit,
+1. Each level opens with a short animated explainer: two beats that show what the block
+   this level introduces actually does, before you are graded on it. It plays itself,
+   advances on tap, and is skippable. **How this works** on the level brief replays it.
+2. Read the brief. It tells you what the task needs, and what the corpus looks like.
+3. Assemble a pipeline. The two meters update as you change it: the window is a hard limit,
    the budget is a bill.
-3. Run it and watch the ledger fill one line at a time.
-4. Read the verdict. It names the failure, not just the score.
+4. Run it and watch the ledger fill one line at a time.
+5. Read the verdict. It names the failure, not just the score.
 
 Stars: one for solving, two for solving at or under par, three for 25% under par.
 
 If a level beats you, **Show the par pipeline** loads the intended solution so you can see
 where the tokens were supposed to go.
+
+## The explainers
+
+Each beat pairs a caption with a diagram that animates while you read it: a window filling
+until blocks spill, twelve documents with three pulled into the window, a document sliced
+into chunks, a bar compacting to a quarter and dropping the figure, four turns collapsing
+to a tenth of their cost once cached.
+
+Ten diagrams cover the whole game, and levels declare which ones they use:
+
+| Visual | Shows |
+|---|---|
+| `WINDOW` | token blocks arriving, filling, overflowing |
+| `RETRIEVE` | 12 candidates, top-k entering the window |
+| `CHUNK` | one document split, a single chunk retrieved |
+| `EXAMPLES` | quality rising past the bar as examples are added |
+| `SHRINK` | compaction shrinking the context and losing a figure |
+| `TOOL` | a guessed number replaced by a checked one |
+| `THINK` | output split into thinking and answer |
+| `TURNS` | four turns re-sending the prefix, then cached |
+| `SPLIT` | one overflowing window becoming two that fit |
+| `LEDGER` | the same answer billed two ways |
+
+The beats are data (`IntroBeat` in `engine/Intro.kt`), so the content is covered by the
+same test suite as the levels: every level needs at least two beats, every beat needs a
+title and a body between 80 and 230 characters, and every visual in the vocabulary has to
+be used somewhere.
 
 ## What each level teaches
 
@@ -74,8 +104,8 @@ Screenshots are rendered on the JVM with [Paparazzi](https://github.com/cashapp/
 
 ```
 app/src/main/java/com/eigenbytes/contextwindow/
-  engine/    pure Kotlin: costs, levels, simulation, tokenizer. No Android imports.
-  ui/        Compose screens and theme.
+  engine/    pure Kotlin: costs, levels, intros, simulation, tokenizer. No Android imports.
+  ui/        Compose screens and theme, including the animated intro player.
   MainActivity.kt
 app/src/test/java/.../LevelDesignTest.kt   the design contract
 DESIGN.md    the model, the numbers, and how to tune them

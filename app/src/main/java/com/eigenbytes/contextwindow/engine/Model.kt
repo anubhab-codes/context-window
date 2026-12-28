@@ -51,6 +51,7 @@ data class Level(
     val par: Int,
     val allowed: Set<Block>,
     val concept: Concept,
+    val intro: List<IntroBeat>,
     val turns: Int = 1,
     val needsReasoning: Boolean = false,
     val needsExactFigure: Boolean = false,

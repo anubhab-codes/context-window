@@ -1,10 +1,21 @@
 package com.eigenbytes.contextwindow
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import com.eigenbytes.contextwindow.engine.Visual
 import com.eigenbytes.contextwindow.engine.levelByNumber
 import com.eigenbytes.contextwindow.ui.AppTheme
+import com.eigenbytes.contextwindow.ui.BeatVisual
 import com.eigenbytes.contextwindow.ui.HomeScreen
+import com.eigenbytes.contextwindow.ui.Ink
+import com.eigenbytes.contextwindow.ui.IntroScreen
 import com.eigenbytes.contextwindow.ui.LevelPhase
 import com.eigenbytes.contextwindow.ui.LevelScreen
 import org.junit.Rule
@@ -29,6 +40,47 @@ class ScreenshotTest {
                     onOpen = {},
                     onSandbox = {},
                 )
+            }
+        }
+    }
+
+    @Test
+    fun introScreen() {
+        paparazzi.snapshot {
+            AppTheme { IntroScreen(level = levelByNumber(2), onDone = {}) }
+        }
+    }
+
+    @Test
+    fun introVisuals() {
+        paparazzi.snapshot {
+            AppTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Ink.base)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Visual.entries.forEach { visual -> BeatVisual(visual, 1f) }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun introVisualsPartTwo() {
+        paparazzi.snapshot {
+            AppTheme {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Ink.base)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Visual.entries.drop(5).forEach { visual -> BeatVisual(visual, 1f) }
+                }
             }
         }
     }

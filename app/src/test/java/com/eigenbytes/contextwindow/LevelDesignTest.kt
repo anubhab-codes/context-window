@@ -3,6 +3,7 @@ package com.eigenbytes.contextwindow
 import com.eigenbytes.contextwindow.engine.Block
 import com.eigenbytes.contextwindow.engine.Config
 import com.eigenbytes.contextwindow.engine.Failure
+import com.eigenbytes.contextwindow.engine.Visual
 import com.eigenbytes.contextwindow.engine.levelByNumber
 import com.eigenbytes.contextwindow.engine.levels
 import com.eigenbytes.contextwindow.engine.simulate
@@ -119,6 +120,30 @@ class LevelDesignTest {
         val wasteful = simulate(level, Config(retrieve = true, k = 7, chunk = true, cot = true, tools = 1, examples = 3))
         assertTrue(wasteful.total > lean.total)
         assertTrue(wasteful.stars < lean.stars)
+    }
+
+    @Test
+    fun `every level explains itself before it is played`() {
+        for (level in levels) {
+            assertTrue("level ${level.number} has no intro", level.intro.size >= 2)
+            for (beat in level.intro) {
+                assertTrue("level ${level.number} has an untitled beat", beat.title.isNotBlank())
+                assertTrue(
+                    "level ${level.number} beat '${beat.title}' is too short to teach anything",
+                    beat.body.length >= 80,
+                )
+                assertTrue(
+                    "level ${level.number} beat '${beat.title}' is too long for a phone screen",
+                    beat.body.length <= 230,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `every visual in the vocabulary is used by some level`() {
+        val used = levels.flatMap { it.intro }.map { it.visual }.toSet()
+        assertEquals(Visual.entries.toSet(), used)
     }
 
     @Test

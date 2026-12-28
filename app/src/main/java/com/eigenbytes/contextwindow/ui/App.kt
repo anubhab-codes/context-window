@@ -15,6 +15,7 @@ import com.eigenbytes.contextwindow.engine.levels
 
 sealed interface Route {
     data object Home : Route
+    data class Intro(val number: Int) : Route
     data class Level(val number: Int) : Route
     data object Sandbox : Route
 }
@@ -34,9 +35,22 @@ fun App() {
                 Route.Home -> HomeScreen(
                     stars = stars,
                     isUnlocked = store::isUnlocked,
-                    onOpen = { route = Route.Level(it) },
+                    onOpen = {
+                        route = if (store.seenIntro(it)) Route.Level(it) else Route.Intro(it)
+                    },
                     onSandbox = { route = Route.Sandbox },
                 )
+
+                is Route.Intro -> {
+                    val level = levelByNumber(current.number)
+                    IntroScreen(
+                        level = level,
+                        onDone = {
+                            store.markIntroSeen(level.number)
+                            route = Route.Level(level.number)
+                        },
+                    )
+                }
 
                 is Route.Level -> {
                     val level = levelByNumber(current.number)
@@ -48,6 +62,7 @@ fun App() {
                             store.record(number, earned)
                             stars = store.all()
                         },
+                        onIntro = { route = Route.Intro(level.number) },
                         onNext = {
                             route = if (level.number < levels.size) {
                                 Route.Level(level.number + 1)
