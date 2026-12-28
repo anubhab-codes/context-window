@@ -22,10 +22,17 @@ jobs:
           test -x "$SDK_CMD"
           export PATH="$(dirname "$SDK_CMD"):$ANDROID_HOME/platform-tools:$PATH"
           sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd --force --name tokens-qa --package "system-images;android-35;google_apis;x86_64"
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd --force --name tokens-qa --package "system-images;android-35;google_apis;x86_64" --device pixel_5 --path "$ANDROID_AVD_HOME/tokens-qa.avd"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx tokens-qa
+          test -f "$ANDROID_AVD_HOME/tokens-qa.ini"
           sudo chmod 666 /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -avd tokens-qa -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
-          timeout 300 adb wait-for-device
+          EMULATOR_PID=$!
+          timeout 300 bash -c 'until adb devices | grep -q "emulator-.*device$"; do sleep 3; done' || { cat /tmp/emulator.log; exit 1; }
+          kill -0 "$EMULATOR_PID"
           timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == "1" ]]; do sleep 3; done'
           adb shell input keyevent 82
       - name: Install and launch as a new user
